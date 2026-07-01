@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meshworks</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1 class="app-title">Meshworks</h1>
+    </header>
+
+    <main class="app-main">
+      <section class="panel">
+        <h2>Dashboard</h2>
+        <p class="muted">Review activity and open the audit credit ledger.</p>
+
+        <button id="open-audit-credit" class="btn btn-primary" type="button">
+          Open Audit Credit
+        </button>
+      </section>
+    </main>
+
+    <!-- Audit Credit dialog -->
+    <div id="audit-credit-overlay" class="overlay" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="audit-credit-title"
+      >
+        <div class="modal-header">
+          <h2 id="audit-credit-title">Audit Credit</h2>
+          <button
+            id="close-audit-credit"
+            class="btn-icon"
+            type="button"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="credit-summary">
+            <span class="credit-label">Available credit</span>
+            <span class="credit-amount" id="audit-credit-amount">0</span>
+          </div>
+
+          <table class="credit-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="audit-credit-entries"></tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn" type="button" id="close-audit-credit-footer">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
