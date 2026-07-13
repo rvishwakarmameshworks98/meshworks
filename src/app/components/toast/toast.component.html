@@ -1,0 +1,15 @@
+<div class="toast-stack" aria-live="polite">
+  @for (toast of toastService.toasts$ | async; track toast.id) {
+    <div class="toast" [ngClass]="'toast-' + toast.kind">
+      <span>{{ toast.text }}</span>
+      <button
+        type="button"
+        class="toast-dismiss"
+        aria-label="Dismiss"
+        (click)="toastService.dismiss(toast.id)"
+      >
+        &times;
+      </button>
+    </div>
+  }
+</div>

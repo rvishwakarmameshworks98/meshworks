@@ -1,0 +1,159 @@
+<section class="explorer">
+  <header class="explorer-header">
+    <div>
+      <p class="eyebrow">Supplier discovery</p>
+      <h1>Meshworks</h1>
+      <p class="lede">
+        Search suppliers, shortlist candidates, and purchase profiles or audit credits.
+      </p>
+    </div>
+
+    <div class="summary-cards" [class.is-loading]="summaryLoading">
+      <div class="summary-item">
+        <span class="summary-label">Audit credits</span>
+        <span class="summary-value">
+          {{ summary?.auditCreditsAvailable ?? '—' }}
+          <span class="spinner sm" *ngIf="summaryLoading" aria-hidden="true"></span>
+        </span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Shortlisted</span>
+        <span class="summary-value">{{ shortlistedCount }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Profiles left</span>
+        <span class="summary-value">{{ summary?.supplierProfileRemainingLimit ?? '—' }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <label class="sr-only" for="supplier-search">Search suppliers</label>
+      <input
+        id="supplier-search"
+        type="search"
+        class="search-input"
+        placeholder="Search by name, location, or category"
+        [value]="searchText"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+    </div>
+
+    <select
+      class="filter-select"
+      [value]="categoryFilter"
+      (change)="onCategoryChange($any($event.target).value)"
+      aria-label="Filter by category"
+    >
+      <option value="">All categories</option>
+      <option value="Textiles">Textiles</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Packaging">Packaging</option>
+      <option value="Logistics">Logistics</option>
+      <option value="Materials">Materials</option>
+    </select>
+
+    <select
+      class="filter-select"
+      [value]="sortField"
+      (change)="onSortChange($any($event.target).value)"
+      aria-label="Sort suppliers"
+    >
+      <option value="name">Sort: Name</option>
+      <option value="rating">Sort: Rating</option>
+      <option value="location">Sort: Location</option>
+    </select>
+
+    <div class="view-toggle" role="group" aria-label="View mode">
+      <button
+        type="button"
+        class="toggle-btn"
+        [class.active]="viewMode === 'list'"
+        (click)="setViewMode('list')"
+      >
+        List
+      </button>
+      <button
+        type="button"
+        class="toggle-btn"
+        [class.active]="viewMode === 'map'"
+        (click)="setViewMode('map')"
+      >
+        Map
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      *ngIf="showAddAuditCredit"
+      title="Add Audit Credit appears when you still have remaining purchase limit for audit credits."
+      (click)="openAuditCredit()"
+    >
+      Add Audit Credit
+    </button>
+  </div>
+
+  <p class="results-meta">
+    {{ totalCount }} suppliers
+    <span *ngIf="listLoading" class="inline-loading">
+      <span class="spinner sm" aria-hidden="true"></span>
+      Updating…
+    </span>
+  </p>
+
+  <div class="list-view" *ngIf="viewMode === 'list'">
+    <article
+      class="supplier-row"
+      *ngFor="let supplier of suppliers; trackBy: trackBySupplierId"
+    >
+      <div class="supplier-main">
+        <h3>{{ supplier.name }}</h3>
+        <p>{{ supplier.location }} · {{ supplier.category }}</p>
+      </div>
+      <div class="supplier-meta">
+        <span class="badge" *ngIf="supplier.shortlisted">Shortlisted</span>
+        <span class="rating">★ {{ supplier.rating | number: '1.1-1' }}</span>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          (click)="openPurchaseProfile(supplier)"
+        >
+          Purchase Profile
+        </button>
+      </div>
+    </article>
+
+    <p class="empty" *ngIf="!listLoading && suppliers.length === 0">
+      No suppliers match your search.
+    </p>
+  </div>
+
+  <div class="map-view" *ngIf="viewMode === 'map'">
+    <div class="map-canvas" aria-label="Supplier map">
+      <button
+        type="button"
+        class="map-pin"
+        *ngFor="let supplier of suppliers; trackBy: trackBySupplierId"
+        [style.left.%]="((supplier.lng + 180) / 360) * 100"
+        [style.top.%]="((90 - supplier.lat) / 180) * 100"
+        [title]="supplier.name"
+        (click)="openPurchaseProfile(supplier)"
+      >
+        <span class="pin-dot" [class.shortlisted]="supplier.shortlisted"></span>
+        <span class="pin-label">{{ supplier.name }}</span>
+      </button>
+    </div>
+    <p class="map-hint">Click a pin to purchase that supplier profile. Search and filters stay applied.</p>
+  </div>
+</section>
+
+<app-purchase-dialog
+  *ngIf="dialogOpen"
+  [purchaseType]="activePurchaseType"
+  [remainingLimit]="remainingLimitForDialog()"
+  [supplierName]="selectedSupplier?.name"
+  (closed)="closeDialog()"
+  (purchased)="onPurchased($event)"
+></app-purchase-dialog>

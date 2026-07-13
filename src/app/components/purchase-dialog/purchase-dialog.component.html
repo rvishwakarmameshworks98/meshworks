@@ -1,0 +1,87 @@
+<div class="overlay" (click)="close()" role="presentation">
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'purchase-title'"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="purchase-title">{{ title }}</h2>
+      <button
+        type="button"
+        class="btn-icon"
+        aria-label="Close"
+        [disabled]="saving"
+        (click)="close()"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="!confirmationOpen">
+      <p class="context" *ngIf="purchaseType === PurchaseType.SupplierProfile && supplierName">
+        Purchasing profile access for <strong>{{ supplierName }}</strong>.
+      </p>
+
+      <label class="field-label" for="purchase-qty">
+        {{ purchaseType === PurchaseType.AuditCredit ? 'Audit credits to add' : 'Quantity' }}
+      </label>
+      <input
+        id="purchase-qty"
+        class="qty-input"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        autocomplete="off"
+        [value]="quantityInput"
+        [disabled]="saving"
+        (input)="onQuantityInput($any($event.target).value)"
+        placeholder="Enter quantity"
+      />
+
+      <p class="remaining-hint">{{ remainingHint }}</p>
+
+      <p class="error" *ngIf="validationError" role="alert">{{ validationError }}</p>
+    </div>
+
+    <div class="modal-body confirm-body" *ngIf="confirmationOpen">
+      <p>
+        Confirm purchase of
+        <strong>{{ quantityInput }}</strong>
+        {{ purchaseType === PurchaseType.AuditCredit ? 'audit credit(s)' : 'supplier profile(s)' }}?
+      </p>
+      <p class="muted">This action cannot be undone.</p>
+    </div>
+
+    <div class="modal-footer" *ngIf="!confirmationOpen">
+      <button type="button" class="btn" [disabled]="saving" (click)="close()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!canSave"
+        (click)="onSaveClick()"
+      >
+        <span class="spinner" *ngIf="saving" aria-hidden="true"></span>
+        Save
+      </button>
+    </div>
+
+    <div class="modal-footer" *ngIf="confirmationOpen">
+      <button type="button" class="btn" [disabled]="saving" (click)="cancelConfirmation()">
+        Back
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="saving"
+        (click)="confirmPurchase()"
+      >
+        <span class="spinner" *ngIf="saving" aria-hidden="true"></span>
+        {{ saving ? 'Purchasing…' : 'Confirm' }}
+      </button>
+    </div>
+  </div>
+</div>
